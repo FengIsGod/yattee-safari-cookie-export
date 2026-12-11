@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
 app_name="Yattee Cookie Export"
+export EXTENSION_VERSION
+EXTENSION_VERSION="$(python3 -c 'import json; print(json.load(open("extension/manifest.json"))["version"])')"
 signing="${SIGNING_MODE:-unsigned}"
 export IOS_APP_BUNDLE_ID="${IOS_APP_BUNDLE_ID:-}"
 if [[ "$signing" == "ad-hoc" ]]; then
@@ -132,6 +134,7 @@ else
 fi
 
 python3 - "$output" "$signing" <<'PY'
+import os
 import plistlib
 import sys
 from zipfile import ZipFile
@@ -143,7 +146,10 @@ with ZipFile(sys.argv[1]) as ipa:
     if len(apps) != 1 or len(extensions) != 1:
         sys.exit("IPA must contain one app and one Safari extension.")
     for path in [apps[0], extensions[0]]:
-        minimum = plistlib.loads(ipa.read(path)).get("MinimumOSVersion")
+        info = plistlib.loads(ipa.read(path))
+        if any(info.get(key) != os.environ["EXTENSION_VERSION"] for key in ("CFBundleVersion", "CFBundleShortVersionString")):
+            sys.exit(f"Bundle version mismatch in {path}")
+        minimum = info.get("MinimumOSVersion")
         if minimum != "27.2.1":
             sys.exit(f"{path} declares MinimumOSVersion {minimum!r}, expected 27.2.1.")
     if plistlib.loads(ipa.read(extensions[0]))["NSExtension"]["NSExtensionPointIdentifier"] != "com.apple.Safari.web-extension":

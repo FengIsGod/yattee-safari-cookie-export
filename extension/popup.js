@@ -230,4 +230,5 @@ window.addEventListener("pagehide", () => {
   passwordInput.value = "";
 });
 
+document.querySelector("#version").textContent = "v" + browser.runtime.getManifest().version;
 initializeSettings();

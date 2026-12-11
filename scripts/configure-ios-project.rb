@@ -18,6 +18,8 @@ targets.each do |product_type, (bundle_id, profile_uuid)|
     settings["PRODUCT_BUNDLE_IDENTIFIER"] = bundle_id
     settings["IPHONEOS_DEPLOYMENT_TARGET"] = "27.2.1"
 
+    settings["MARKETING_VERSION"] = settings["CURRENT_PROJECT_VERSION"] = ENV.fetch("EXTENSION_VERSION")
+
     next unless profile_uuid
 
     settings["CODE_SIGN_STYLE"] = "Manual"
