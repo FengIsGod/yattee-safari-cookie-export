@@ -64,5 +64,13 @@ export async function readYouTubeSession(api, tab) {
     throw new Error("Safari 未提供当前标签页的 Cookie 存储。请检查网站授权，无痕标签页另需开启无痕浏览扩展权限。");
   }
   const cookies = await api.cookies.getAll({ domain: "youtube.com", storeId: store.id });
-  return exportYouTubeCookies(cookies);
+  const session = exportYouTubeCookies(cookies);
+  if (session.count) return session;
+
+  // Query the actual page in the same Safari profile. A domain query may
+  // return an empty list when Safari grants access only to the current site.
+  const pageCookies = await api.cookies.getAll({ url: url.origin + url.pathname, storeId: store.id });
+  const pageSession = exportYouTubeCookies(pageCookies);
+  if (pageSession.count) return pageSession;
+  return { ...pageSession, emptyReason: cookies.length || pageCookies.length ? "filtered" : "empty" };
 }

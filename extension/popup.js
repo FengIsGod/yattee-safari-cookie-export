@@ -44,6 +44,12 @@ async function activeYouTubeSession() {
   try {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     const session = await readYouTubeSession(browser, tab);
+    if (!session.count) {
+      reportEvent("read." + session.emptyReason);
+      throw new Error(session.emptyReason === "filtered"
+        ? "Safari 返回了 Cookie，但没有可导出的有效、非分区 YouTube Cookie。"
+        : "Safari 的域名和当前页面查询都返回 0 项。请在 Safari 页面菜单中允许此扩展访问 YouTube，刷新页面并确认已登录。无痕浏览需单独授权。");
+    }
     reportEvent(session.hasLoginCookie ? "read.ready" : "read.incomplete");
     return session;
   } catch (error) {
@@ -194,10 +200,6 @@ readButton.addEventListener("click", async () => {
   status.textContent = "正在读取当前 YouTube 会话…";
   try {
     const result = await activeYouTubeSession();
-    if (!result.count) {
-      status.textContent = "当前标签页没有可导出的 Cookie。请登录 YouTube，并检查扩展的网站权限。";
-      return;
-    }
     contents = result.contents;
     status.textContent = result.hasLoginCookie
       ? `已读取 ${result.count} 项。复制后粘贴到自建服务器的 Cookie 凭据字段。`

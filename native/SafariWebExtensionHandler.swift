@@ -7,7 +7,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     private let log = Logger(subsystem: "yattee.cookie.export", category: "extension")
     private let events: Set<String> = [
         "api.GET", "api.POST", "api.DELETE", "permission.denied",
-        "read.ready", "read.incomplete", "read.failed",
+        "read.empty", "read.filtered", "read.ready", "read.incomplete", "read.failed",
         "sync.validated", "sync.unverified", "sync.cleanupPending", "sync.failed"
     ]
     private var query: [String: Any] {
