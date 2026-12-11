@@ -2,6 +2,8 @@ import { readYouTubeSession } from "./cookies.js";
 import { reportEvent } from "./diagnostics.js";
 import { parseServerAddress, syncYouTubeCookies, testYatteeConnection } from "./yattee.js";
 
+const parentPermission = { origins: ["https://youtube.com/*"] };
+const grantButton = document.querySelector("#grant-parent");
 const readButton = document.querySelector("#read");
 const copyButton = document.querySelector("#copy");
 const status = document.querySelector("#status");
@@ -22,6 +24,7 @@ let server;
 let settingsReady = false;
 
 function setBusy(busy) {
+  grantButton.disabled = busy;
   readButton.disabled = busy;
   copyButton.disabled = busy || !contents;
   saveButton.disabled = busy || !settingsReady;
@@ -43,12 +46,21 @@ function showError(error, fallback) {
 async function activeYouTubeSession() {
   try {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    grantButton.hidden = true;
     const session = await readYouTubeSession(browser, tab);
     if (!session.count) {
       reportEvent("read." + session.emptyReason);
-      throw new Error(session.emptyReason === "filtered"
-        ? "Safari 返回了 Cookie，但没有可导出的有效、非分区 YouTube Cookie。"
-        : "Safari 的域名和当前页面查询都返回 0 项。请在 Safari 页面菜单中允许此扩展访问 YouTube，刷新页面并确认已登录。无痕浏览需单独授权。");
+      if (session.emptyReason === "empty") {
+        const [parent, page] = await Promise.all([
+          browser.permissions.contains(parentPermission),
+          browser.permissions.contains({ origins: [new URL(tab.url).origin + "/*"] })
+        ]);
+        reportEvent(parent ? "permission.parentAllowed" : "permission.parentMissing");
+        reportEvent(page ? "permission.pageAllowed" : "permission.pageMissing");
+        grantButton.hidden = parent;
+        throw new Error(`Safari 返回 0 项。当前页授权：${page ? "已授予" : "未授予"}；youtube.com 主域授权：${parent ? "已授予" : "未授予"}。`);
+      }
+      throw new Error("Safari 返回了 Cookie，但没有可导出的有效、非分区 YouTube Cookie。");
     }
     reportEvent(session.hasLoginCookie ? "read.ready" : "read.incomplete");
     return session;
@@ -57,6 +69,21 @@ async function activeYouTubeSession() {
     throw error;
   }
 }
+
+grantButton.addEventListener("click", async () => {
+  setBusy(true);
+  try {
+    const allowed = await browser.permissions.request(parentPermission);
+    grantButton.hidden = allowed;
+    status.textContent = allowed
+      ? "已获得 youtube.com 主域授权，请重新读取当前会话。"
+      : "Safari 尚未授予 youtube.com 主域权限。";
+  } catch {
+    status.textContent = "Safari 无法完成主域授权。请检查扩展的网站设置。";
+  } finally {
+    setBusy(false);
+  }
+});
 
 async function keychain(action, fields = {}) {
   let result;

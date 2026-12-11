@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Cookie Export for Yattee",
   "description": "从 Safari 导出 YouTube Cookie，或同步到自建 Yattee Server。",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "permissions": [
     "cookies",
     "activeTab",
