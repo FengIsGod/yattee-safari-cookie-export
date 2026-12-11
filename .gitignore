@@ -1,0 +1,5 @@
+/dist/
+*.ipa
+*.mobileprovision
+*.p12
+*.log

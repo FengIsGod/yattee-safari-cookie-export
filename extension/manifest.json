@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Cookie Export for Yattee",
+  "description": "从 Safari 导出 YouTube Cookie，或同步到自建 Yattee Server。",
+  "version": "1.2.1",
+  "permissions": [
+    "cookies",
+    "activeTab",
+    "clipboardWrite",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://*.youtube.com/*"
+  ],
+  "action": {
+    "default_title": "导出 YouTube Cookie",
+    "default_popup": "popup.html"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}
