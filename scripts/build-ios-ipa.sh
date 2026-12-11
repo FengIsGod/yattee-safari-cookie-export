@@ -79,7 +79,11 @@ if [[ "$signing" == "ad-hoc" ]]; then
 fi
 
 bash scripts/install-native-handler.sh "$work/project"
-ruby scripts/configure-ios-project.rb "$project"
+if [[ -f "$project/project.xcproj" ]]; then
+  xcrun --sdk macosx swift scripts/configure-ios-project.swift "$project/project.xcproj"
+else
+  ruby scripts/configure-ios-project.rb "$project"
+fi
 xcodebuild -list -json -project "$project" > "$work/schemes.json"
 scheme="$(python3 - "$work/schemes.json" "$app_name" <<'PY'
 import json
