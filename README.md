@@ -77,7 +77,7 @@ Yattee v1.0.11 的登录探测需要非空的 `LOGIN_INFO`，以及 `SAPISID`、
 
 ### 构建与接口验证
 
-在项目根目录运行 `node --test tests/*.mjs`（Node.js 22.7 或更新版本）可检查 Cookie 格式、登录字段和站点匹配。另已在 Linux 上用合成 Cookie 对本地 Yattee Server v1.0.11 的 HTTPS 管理 API 做过联调，覆盖管理员认证、上传成功、拒收、验证结果不确定以及旧凭据清理。联调模拟了 YouTube 对登录探测的响应。IPA 构建、iPhone 上的 Safari 和钥匙串通信、真实 YouTube 会话仍待实测。
+在项目根目录运行 `node --test tests/*.mjs`（Node.js 22.7 或更新版本）可检查 Cookie 格式、登录字段和站点匹配。另已在 Linux 上用合成 Cookie 对本地 Yattee Server v1.0.11 的 HTTPS 管理 API 做过联调，覆盖管理员认证、上传成功、拒收、验证结果不确定以及旧凭据清理。联调模拟了 YouTube 对登录探测的响应。Xcode 27.2 已在 GitHub Actions 成功构建未签名 IPA，下载后的 App 和扩展均声明最低版本为 27.2.1。iPhone 上的 Safari、钥匙串通信和真实 YouTube 会话仍待实测。[首次成功构建](https://github.com/FengIsGod/yattee-safari-cookie-export/actions/runs/48706405813)
 
 ## 参考
 
